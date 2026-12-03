@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 655" role="img" aria-labelledby="title">
+  <title id="title">Сеть TimeCapsule в Стокгольме</title>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <style>
+    text { font: 15px Arial, sans-serif; fill: #172338; }
+    .title { font-size: 21px; font-weight: bold; }
+    .label { font-size: 16px; font-weight: bold; }
+    .small { font-size: 13px; }
+    .flow { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrow); }
+    .temporary { stroke-dasharray: 6 4; }
+  </style>
+  <rect width="1060" height="655" fill="#fff"/>
+  <rect x="25" y="83" width="1010" height="550" rx="14" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="46" y="111" class="title">AWS Cloud · Europe (Stockholm) · eu-north-1</text>
+  <rect x="46" y="173" width="969" height="440" rx="12" fill="#fff" stroke="#3b82a0" stroke-width="2"/>
+  <text x="63" y="199" class="label">timecapsule-dev-vpc · 10.14.0.0/16</text>
+  <rect x="63" y="217" width="456" height="379" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <rect x="540" y="217" width="456" height="379" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="80" y="241" class="label">eu-north-1a</text>
+  <text x="557" y="241" class="label">eu-north-1b</text>
+  <rect x="79" y="254" width="423" height="145" rx="7" fill="#e7f5ee" stroke="#57957a"/>
+  <rect x="556" y="254" width="423" height="145" rx="7" fill="#e7f5ee" stroke="#57957a"/>
+  <rect x="79" y="421" width="423" height="156" rx="7" fill="#edf3fd" stroke="#6585b5"/>
+  <rect x="556" y="421" width="423" height="156" rx="7" fill="#edf3fd" stroke="#6585b5"/>
+  <text x="95" y="279">timecapsule-dev-public-a · 10.14.0.0/24</text>
+  <text x="572" y="279">timecapsule-dev-public-b · 10.14.1.0/24</text>
+  <text x="95" y="446">timecapsule-dev-private-a · 10.14.10.0/24</text>
+  <text x="572" y="446">timecapsule-dev-private-b · 10.14.11.0/24</text>
+  <rect x="96" y="296" width="212" height="82" rx="6" fill="#fff" stroke="#57957a"/>
+  <text x="107" y="320" class="label">timecapsule-dev-app</text>
+  <text x="107" y="342" class="small">timecapsule-dev-web-sg</text>
+  <text x="107" y="360" class="small">Elastic IP · 13.51.245.232</text>
+  <rect x="320" y="298" width="170" height="58" rx="6" fill="#fff" stroke="#334155" class="temporary"/>
+  <text x="331" y="321" class="small">timecapsule-dev-nat-a</text>
+  <text x="331" y="340" class="small">Временный NAT Gateway</text>
+  <rect x="614" y="296" width="260" height="69" rx="6" fill="#fff" stroke="#57957a"/>
+  <text x="629" y="320" class="label">timecapsule-dev-bastion</text>
+  <text x="629" y="343" class="small">timecapsule-dev-bastion-sg</text>
+  <rect x="96" y="478" width="270" height="73" rx="6" fill="#fff" stroke="#6585b5"/>
+  <text x="108" y="501" class="label">timecapsule-dev-db</text>
+  <text x="108" y="523" class="small">timecapsule-dev-db-sg · 10.14.10.219</text>
+  <rect x="598" y="484" width="330" height="57" rx="6" fill="#fff" stroke="#6585b5"/>
+  <text x="612" y="507" class="label">Route 53 · приватная зона VPC</text>
+  <text x="612" y="528" class="small">db.timecapsule.internal → 10.14.10.219</text>
+  <rect x="353" y="128" width="300" height="33" rx="6" fill="#fff" stroke="#64748b"/>
+  <text x="376" y="150" class="label">timecapsule-dev-igw · Internet Gateway</text>
+  <text x="88" y="40" class="label">Пользователи · HTTP</text>
+  <text x="407" y="40" class="label">GitHub · репозиторий</text>
+  <text x="747" y="40" class="label">Компьютер · SSH</text>
+  <path class="flow" d="M170 48 V144 H353 M450 161 V208 H171 V254"/>
+  <path class="flow" d="M490 48 V128 M824 48 V144 H653 M571 161 V208 H750 V254"/>
+  <path class="flow" d="M614 345 H528 V388 H202 V378"/>
+  <path class="flow" d="M168 378 V478"/>
+  <text x="183" y="418" class="small">PostgreSQL · 5432</text>
+  <path class="flow temporary" d="M366 502 H404 V356"/>
+  <path class="flow temporary" d="M405 298 V216 H500 V161"/>
+  <path class="flow" d="M598 520 H366"/>
+</svg>
