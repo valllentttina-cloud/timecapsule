@@ -13,27 +13,27 @@
 
 ### Задание 1. AWS Budgets
 
-![ZeroSpend в списке AWS Budgets](docs/lab2/screenshots/01-zerospend.jpeg)
+![ZeroSpend в списке AWS Budgets](docs/lab2/screenshots/1.jpeg)
 
 Бюджет `ZeroSpend` отображается в списке `Budgets` со статусом `OK`. Порог оповещения — фактические расходы свыше `$0.01`. На момент проверки адрес получателя ещё не подтверждён (`0/1 email verified`).
 
 ### Задание 2. Запуск EC2
 
-![Список EC2 Instances](docs/lab2/screenshots/02-ec2-running.jpeg)
+![Список EC2 Instances](docs/lab2/screenshots/2.jpeg)
 
 Экземпляр `webserver` (`t3.micro`) в состоянии `Running`, пройдены `3/3` проверки.
 
-![Приветственная страница nginx](docs/lab2/screenshots/02-nginx.jpeg)
+![Приветственная страница nginx](docs/lab2/screenshots/3.jpeg)
 
 Стандартная страница nginx открылась по публичному адресу `http://13.60.207.178/`.
 
 ### Задание 3. Мониторинг и диагностика
 
-![Вкладка Monitoring](docs/lab2/screenshots/03-monitoring.jpeg)
+![Вкладка Monitoring](docs/lab2/screenshots/4.jpeg)
 
 На вкладке `Monitoring` видны метрики процессора и сети экземпляра `webserver`.
 
-![Журнал установки nginx](docs/lab2/screenshots/03-system-log.jpeg)
+![Журнал установки nginx](docs/lab2/screenshots/5.jpeg)
 
 В `System log` виден результат установки nginx. Первый запуск прервали во время обновления пакетов. После повторного запуска команды из User data были довыполнены по SSH с записью вывода в системную консоль.
 
@@ -53,7 +53,7 @@ ip-172-31-45-198.eu-north-1.compute.internal
 
 ### Задание 5. Статический сайт
 
-![Главная страница статического сайта](docs/lab2/screenshots/05-static-site.jpeg)
+![Главная страница статического сайта](docs/lab2/screenshots/6.jpeg)
 
 На главной странице видны ссылки «Главная», «О нас» и «Контакты». Все три страницы открылись в браузере.
 
@@ -71,7 +71,7 @@ ip-172-31-45-198.eu-north-1.compute.internal
 
 `webserver` остановлен через AWS Console. AWS CloudShell не смог создать окружение из-за продолжающейся проверки аккаунта. Команда `aws ec2 stop-instances` остаётся невыполненной.
 
-![Ограничение CloudShell](docs/lab2/screenshots/06-cloudshell.jpeg)
+![Ограничение CloudShell](docs/lab2/screenshots/7.jpeg)
 
 CloudShell сообщает, что проверка аккаунта ещё идёт.
 
@@ -83,11 +83,11 @@ CloudShell сообщает, что проверка аккаунта ещё и�
 
 Установлены PHP 8.4.28 с `pdo_pgsql`, Composer, PHP-FPM и PostgreSQL 16. Запрос `psql -h localhost -U timecapsule -d timecapsule -c 'SELECT 1;'` вернул `1`. Скрипт `php bin/init-db.php` сообщил `Database is ready (localhost).` Проверка `sudo nginx -t` завершилась успешно. На сервере `/health` вернул `status: ok`, `db: ok`, а главная страница перенаправила на `/login`.
 
-![TimeCapsule в браузере](docs/lab2/screenshots/11-timecapsule-login.jpeg)
+![TimeCapsule в браузере](docs/lab2/screenshots/8.jpeg)
 
 Страница входа TimeCapsule открылась в браузере по публичному IPv4.
 
-![Публичный ответ TimeCapsule по адресу /health](docs/lab2/screenshots/11-timecapsule-health.jpeg)
+![Публичный ответ TimeCapsule по адресу /health](docs/lab2/screenshots/9.jpeg)
 
 Публичный `/health` подтвердил состояние приложения и PostgreSQL. После проверки экземпляр снова отправлен на остановку через консоль AWS.
 
@@ -95,15 +95,15 @@ CloudShell сообщает, что проверка аккаунта ещё и�
 
 Обновление выполнено на EC2 по SSH через `git pull --ff-only`, установку зависимостей Composer, `php bin/init-db.php` и перезагрузку PHP-FPM. Перед обновлением была создана учётная запись для проверки и капсула с файлом `lab2.png`. После обновления и после отката файл скачался и совпал с исходным байт в байт.
 
-![Новая версия](docs/lab2/screenshots/13-release.jpeg)
+![Новая версия](docs/lab2/screenshots/10.jpeg)
 
 В версии `fe6f4ce` на странице входа появилась подпись в подвале.
 
-![Ошибка HTTP 500](docs/lab2/screenshots/13-http500.jpeg)
+![Ошибка HTTP 500](docs/lab2/screenshots/11.jpeg)
 
 После выпуска `b98e2c3` с синтаксической ошибкой шаблона страница входа вернула HTTP 500.
 
-![Страница после отката](docs/lab2/screenshots/13-rollback.jpeg)
+![Страница после отката](docs/lab2/screenshots/12.jpeg)
 
 После `git revert` и повторного выпуска `9ce58f7` страница входа снова вернула HTTP 200, подпись сохранилась.
 
