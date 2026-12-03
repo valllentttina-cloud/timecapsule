@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 625" role="img" aria-labelledby="title desc">
+  <title id="title">Архитектура TimeCapsule в AWS</title>
+  <desc id="desc">Стокгольм. Один EC2 в публичной подсети default VPC. Входящий HTTP, ручной деплой через SSH и загрузка кода с GitHub по HTTPS.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9z" fill="#40556c"/></marker>
+  </defs>
+  <rect width="1160" height="625" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#172d42">
+    <text x="32" y="48" font-size="28" font-weight="700">TimeCapsule · Лабораторная работа №2</text>
+    <rect x="358" y="76" width="767" height="510" rx="12" fill="#f7fafc" stroke="#24374a" stroke-width="2"/>
+    <text x="380" y="106" font-size="17" font-weight="700">AWS Cloud</text>
+    <rect x="380" y="120" width="723" height="442" rx="9" fill="none" stroke="#087f71" stroke-dasharray="8 5" stroke-width="2"/>
+    <text x="401" y="146" font-size="17" font-weight="700">Europe (Stockholm) · eu-north-1</text>
+    <rect x="403" y="157" width="680" height="385" rx="8" fill="#f5f7ff" stroke="#6b4ca2" stroke-width="2"/>
+    <text x="425" y="183" font-size="16" font-weight="700">Default VPC</text>
+    <rect x="425" y="196" width="636" height="327" rx="8" fill="none" stroke="#3973a2" stroke-dasharray="6 4"/>
+    <text x="447" y="221" font-size="16" font-weight="700">Зона доступности · eu-north-1b</text>
+    <rect x="447" y="233" width="592" height="271" rx="8" fill="#eef8f3" stroke="#56936a"/>
+    <text x="469" y="258" font-size="16" font-weight="700">Публичная подсеть</text>
+    <rect x="470" y="273" width="547" height="210" rx="8" fill="#fff" stroke="#a93b46" stroke-dasharray="6 4"/>
+    <text x="489" y="298" font-size="15" font-weight="700">Security Group webserver-sg</text>
+    <rect x="491" y="310" width="506" height="154" rx="8" fill="#fffaf3" stroke="#ce7d2b"/>
+    <svg width="34" height="34" viewBox="0 0 80 80" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="508" y="326"><title>Icon-Architecture/64/Arch_Amazon-EC2_64</title><g id="Icon-Architecture/64/Arch_Amazon-EC2_64" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g id="Icon-Architecture-BG/64/Compute" fill="#ED7100"><rect id="Rectangle" x="0" y="0" width="80" height="80"></rect></g><path d="M27,53 L52,53 L52,28 L27,28 L27,53 Z M54,28 L58,28 L58,30 L54,30 L54,34 L58,34 L58,36 L54,36 L54,39 L58,39 L58,41 L54,41 L54,45 L58,45 L58,47 L54,47 L54,51 L58,51 L58,53 L54,53 L54,53.136 C54,54.164 53.164,55 52.136,55 L52,55 L52,59 L50,59 L50,55 L46,55 L46,59 L44,59 L44,55 L41,55 L41,59 L39,59 L39,55 L35,55 L35,59 L33,59 L33,55 L29,55 L29,59 L27,59 L27,55 L26.864,55 C25.836,55 25,54.164 25,53.136 L25,53 L22,53 L22,51 L25,51 L25,47 L22,47 L22,45 L25,45 L25,41 L22,41 L22,39 L25,39 L25,36 L22,36 L22,34 L25,34 L25,30 L22,30 L22,28 L25,28 L25,27.864 C25,26.836 25.836,26 26.864,26 L27,26 L27,22 L29,22 L29,26 L33,26 L33,22 L35,22 L35,26 L39,26 L39,22 L41,22 L41,26 L44,26 L44,22 L46,22 L46,26 L50,26 L50,22 L52,22 L52,26 L52.136,26 C53.164,26 54,26.836 54,27.864 L54,28 Z M41,65.876 C41,65.944 40.944,66 40.876,66 L14.124,66 C14.056,66 14,65.944 14,65.876 L14,39.124 C14,39.056 14.056,39 14.124,39 L20,39 L20,37 L14.124,37 C12.953,37 12,37.953 12,39.124 L12,65.876 C12,67.047 12.953,68 14.124,68 L40.876,68 C42.047,68 43,67.047 43,65.876 L43,61 L41,61 L41,65.876 Z M68,14.124 L68,40.876 C68,42.047 67.047,43 65.876,43 L60,43 L60,41 L65.876,41 C65.944,41 66,40.944 66,40.876 L66,14.124 C66,14.056 65.944,14 65.876,14 L39.124,14 C39.056,14 39,14.056 39,14.124 L39,20 L37,20 L37,14.124 C37,12.953 37.953,12 39.124,12 L65.876,12 C67.047,12 68,12.953 68,14.124 L68,14.124 Z" id="Amazon-EC2_Icon_64_Squid" fill="#FFFFFF"></path></g></svg>
+    <text x="554" y="348" font-size="16" font-weight="700">Amazon EC2 · webserver · t3.micro</text>
+    <g font-size="15" text-anchor="middle">
+      <rect x="519" y="387" width="106" height="38" rx="5" fill="#fff" stroke="#6d8094"/><text x="572" y="411">nginx</text>
+      <rect x="691" y="387" width="112" height="38" rx="5" fill="#fff" stroke="#6d8094"/><text x="747" y="411">PHP-FPM</text>
+      <rect x="865" y="387" width="112" height="38" rx="5" fill="#fff" stroke="#6d8094"/><text x="921" y="411">PostgreSQL</text>
+      <text x="747" y="449" font-size="13">Вложения · storage/uploads на EBS</text>
+    </g>
+    <g fill="#fff" stroke="#6d8094">
+      <rect x="30" y="231" width="191" height="68" rx="8"/>
+      <rect x="30" y="351" width="191" height="66" rx="8"/>
+      <rect x="30" y="478" width="191" height="78" rx="8"/>
+    </g>
+    <g font-size="16" font-weight="700" text-anchor="middle">
+      <text x="125" y="257">Пользователи</text>
+      <text x="125" y="281" font-size="14" font-weight="400">Браузер</text>
+      <text x="125" y="390">Компьютер студента</text>
+      <text x="125" y="506">GitHub</text>
+      <text x="125" y="531" font-size="14" font-weight="400">Организация / timecapsule</text>
+    </g>
+    <g fill="none" stroke="#40556c" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M221 263H329V405H518"/>
+      <path d="M221 373H488"/>
+      <path d="M125 418V476"/>
+      <path d="M491 455H457V520H223"/>
+      <path d="M625 405H688"/>
+      <path d="M803 405H862"/>
+    </g>
+    <g font-size="13" fill="#314b60">
+      <text x="231" y="253">HTTP · TCP 80</text>
+      <text x="228" y="362">SSH · TCP 22, My IPv4</text>
+      <text x="138" y="449">git push</text>
+      <text x="236" y="510">git pull · HTTPS 443</text>
+      <text x="631" y="392" font-size="11">Unix socket</text>
+      <text x="805" y="392" font-size="11">TCP 5432</text>
+    </g>
+  </g>
+</svg>

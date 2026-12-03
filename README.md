@@ -1,277 +1,140 @@
-# TimeCapsule: pure PHP (functional style)
+# Лабораторная работа №2. Amazon EC2
 
-This is the TimeCapsule app written in plain PHP (8.2+) without a framework, in a procedural
-("functional") style: the code is plain functions in a few files, with no classes of our own.
-It uses PDO for PostgreSQL and plain PHP templates. The only PHP library is
-[vlucas/phpdotenv](https://github.com/vlucas/phpdotenv), which reads the `.env` file; it is
-installed with [Composer](https://getcomposer.org). In the browser, the date and time picker is
-[flatpickr](https://flatpickr.js.org) (MIT license), vendored in `public/vendor/flatpickr`. The [root README](../README.md) explains
-what the app does. [`../open_capsules_php_oop`](../open_capsules_php_oop) is the same app written with classes.
+**Студентка** Valentina Patrascu, IA2404<br>
+**Специальность** Informatică aplicată<br>
+**Выбранный уровень** продвинутый<br>
+**Приложение** TimeCapsule (`open_capsules_php_functional`), вариант A<br>
+**Регион** Europe (Stockholm), `eu-north-1`<br>
+**Публичный репозиторий** [valllentttina-cloud/timecapsule](https://github.com/valllentttina-cloud/timecapsule)
 
-```
-public/index.php                 front controller + route table (every request starts here)
-public/css/app.css               the only stylesheet
-public/js/app.js                 date/time picker, sends the open time as UTC, shows local times
-public/vendor/flatpickr/         flatpickr date/time picker (MIT, see LICENSE.md there)
-src/bootstrap.php                loads Composer + .env, sets UTC, error handler, sessions
-src/db.php                       PDO connection
-src/helpers.php                  config(), e(), view(), redirect(), flash(), time_tag(), countdown()
-src/csrf.php                     CSRF token for all forms
-src/auth.php                     current user, login/logout, AUTH_ENABLED switch
-src/storage.php                  save / delete / stream uploaded files (local disk)
-src/mailer.php                   simulated e-mail -> notifications table
-src/capsules.php                 capsule queries, open_due_capsules(), access rules, validation
-src/controllers/                 one file per page group
-views/                           HTML templates (layout.php + one file per page)
-bin/init-db.php                  creates the tables from database/schema.sql
-storage/uploads/                 uploaded files
-storage/sessions/                PHP session files
-deploy/nginx.conf                sample nginx site for an Ubuntu server
-composer.json / composer.lock    Composer packages (vendor/ is not in git)
-```
+Методичка указывает Франкфурт (`eu-central-1`). AWS закрепил текущий бесплатный проект за Стокгольмом и требует смены плана для доступа к Франкфурту. По согласованию со студенткой работа продолжена в Стокгольме.
 
-How the code is loaded: every entry point (`public/index.php`, `bin/init-db.php`) starts with
-`require 'src/bootstrap.php'`. The bootstrap file first loads `vendor/autoload.php`, which
-Composer generates and which makes the phpdotenv classes available. Then it loads our own
-function files with plain `require` statements, one per line, in a fixed order.
+## Практическая часть
 
-Composer could also load these files for us (`"autoload": {"files": [...]}` in
-`composer.json`). We use explicit `require` lines instead: you can see in one place exactly
-which files are loaded, and when you add a new file you only add one line to
-`src/bootstrap.php`, without running `composer dump-autoload`. Composer's autoloader is really
-made for classes, and this version of the app has none of its own.
+### Задание 1. AWS Budgets
 
-## Requirements
+![ZeroSpend в списке AWS Budgets](docs/lab2/screenshots/01-zerospend.jpeg)
 
-- **With Docker:** Docker Desktop (or Docker Engine) with Docker Compose v2. Nothing else.
-- **Without Docker:** PHP 8.2+ ([XAMPP](https://www.apachefriends.org) works) with the extensions
-  `pdo_pgsql`, `mbstring`, `fileinfo`, [Composer](https://getcomposer.org/download/) and a
-  PostgreSQL database you can connect to.
+Бюджет `ZeroSpend` отображается в списке `Budgets` со статусом `OK`. Порог оповещения — фактические расходы свыше `$0.01`. На момент проверки адрес получателя ещё не подтверждён (`0/1 email verified`).
 
-Windows: see [Setting up a Windows computer](../README.md#setting-up-a-windows-computer).
+### Задание 2. Запуск EC2
 
-## Run without Docker
+![Список EC2 Instances](docs/lab2/screenshots/02-ec2-running.jpeg)
 
-1. Install the Composer packages and create the settings file:
+Экземпляр `webserver` (`t3.micro`) в состоянии `Running`, пройдены `3/3` проверки.
 
-   ```bash
-   composer install
-   cp .env.example .env
-   ```
+![Приветственная страница nginx](docs/lab2/screenshots/02-nginx.jpeg)
 
-2. Open `.env` and enter your database: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+Стандартная страница nginx открылась по публичному адресу `http://13.60.207.178/`.
 
-3. Create the tables and start the app:
+### Задание 3. Мониторинг и диагностика
 
-   ```bash
-   php bin/init-db.php
-   php -S localhost:8080 -t public
-   ```
+![Вкладка Monitoring](docs/lab2/screenshots/03-monitoring.jpeg)
 
-4. Open http://localhost:8080 and create an account.
+На вкладке `Monitoring` видны метрики процессора и сети экземпляра `webserver`.
 
-The built-in server (`php -S`) is for development only. On a real server, use nginx + PHP-FPM
-(see below).
+![Журнал установки nginx](docs/lab2/screenshots/03-system-log.jpeg)
 
-## Run with Docker
+В `System log` виден результат установки nginx. Первый запуск прервали во время обновления пакетов. После повторного запуска команды из User data были довыполнены по SSH с записью вывода в системную консоль.
 
-Docker Desktop must be running.
+### Задание 4. SSH
 
-```bash
-docker compose up --build
+Подключение с этого компьютера выполнено как `ec2-user`. Фрагмент фактического вывода `systemctl status nginx --no-pager`:
+
+```text
+ec2-user
+ip-172-31-45-198.eu-north-1.compute.internal
+● nginx.service - The nginx HTTP and reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: disabled)
+     Active: active (running) since Wed 2026-12-02 21:53:42 UTC; 2min 42s ago
 ```
 
-Open http://localhost:8080. The image runs `composer install --no-dev` while it is built, so
-you do not need Composer on your machine. On startup the container waits for PostgreSQL, runs
-`php bin/init-db.php`, and then starts Apache.
+Скриншот терминала ещё не сохранён.
 
-**Adminer** (a web UI for the database) starts together with the app at http://localhost:8081.
-Log in with System `PostgreSQL`, Server `db`, Username `timecapsule`, Password `secret`,
-Database `timecapsule`. Change its port with `ADMINER_HOST_PORT`.
+### Задание 5. Статический сайт
 
-Useful commands:
+![Главная страница статического сайта](docs/lab2/screenshots/05-static-site.jpeg)
 
-```bash
-docker compose exec db psql -U timecapsule             # SQL shell
-docker compose logs -f app                             # Apache logs
-docker compose down -v                                 # stop and delete all data
+На главной странице видны ссылки «Главная», «О нас» и «Контакты». Все три страницы открылись в браузере.
+
+Фрагмент фактического вывода `ls -l /usr/share/nginx/html`:
+
+```text
+-rw-r--r--. 1 root root  889 Dec  2 21:56 about.html
+-rw-r--r--. 1 root root  905 Dec  2 21:56 contact.html
+-rw-r--r--. 1 root root  978 Dec  2 21:56 index.html
 ```
 
-Guest mode (no login):
+Скриншот терминала ещё не сохранён.
 
-```
-AUTH_ENABLED=false docker compose up -d            # macOS / Linux
-$env:AUTH_ENABLED="false"; docker compose up -d    # Windows PowerShell
-```
+### Задание 6. Остановка EC2
 
-Other host ports:
+`webserver` остановлен через AWS Console. AWS CloudShell не смог создать окружение из-за продолжающейся проверки аккаунта. Команда `aws ec2 stop-instances` остаётся невыполненной.
 
-```
-APP_HOST_PORT=9080 DB_HOST_PORT=5433 docker compose up -d                     # macOS / Linux
-$env:APP_HOST_PORT="9080"; $env:DB_HOST_PORT="5433"; docker compose up -d     # Windows PowerShell
-```
+![Ограничение CloudShell](docs/lab2/screenshots/06-cloudshell.jpeg)
 
-In PowerShell these variables stay set until you close the window.
+CloudShell сообщает, что проверка аккаунта ещё идёт.
 
-Uploaded files are stored in the `uploads` volume, mounted at `/var/www/html/storage/uploads`.
-Database data is stored in the `db-data` volume.
+### Задание 7. Репозиторий TimeCapsule
 
-## Configuration
+В публичный репозиторий организации загружен учебный вариант `open_capsules_php_functional`, начальный коммит `427710e`. Файл `composer.json` и каталоги `public`, `src` и `views` находятся в корне. Правила `/.env` и `/vendor/` в `.gitignore` исключают локальные настройки и установленные Composer зависимости. Для установки зависимостей в репозитории есть `composer.lock`.
 
-All settings are environment variables. Without Docker they come from `.env`, which is
-optional and is loaded by phpdotenv (`Dotenv\Dotenv::createImmutable(ROOT_DIR)->safeLoad()` in
-`src/bootstrap.php`). **Real environment variables always win over `.env`.** In Docker they are
-set in `docker-compose.yml`. The code reads every setting with `config()` in
-`src/helpers.php`: it checks `getenv()` first and then the values phpdotenv loaded into
-`$_ENV` / `$_SERVER`.
+### Задания 8–11. Первый деплой TimeCapsule
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `APP_PORT` | `8080` | Documentation only. PHP does not listen on a port itself. |
-| `APP_URL` | `http://localhost:8080` | Public URL of the app |
-| `APP_DEBUG` | `false` | `true` shows the error message on the 500 page |
-| `DB_HOST` | `localhost` | PostgreSQL host |
-| `DB_PORT` | `5432` | |
-| `DB_NAME` | `timecapsule` | |
-| `DB_USER` | `timecapsule` | |
-| `DB_PASSWORD` | `secret` | |
-| `UPLOAD_DIR` | `storage/uploads` | Upload folder. A relative path starts at the project root. |
-| `MAX_UPLOAD_MB` | `5` | Maximum attachment size, in MB |
-| `MAIL_DELAY_SECONDS` | `3` | How long the simulated "send e-mail" step takes |
-| `AUTH_ENABLED` | `true` | `false`: no login, everybody is the built-in **Guest** user |
+Установлены PHP 8.4.28 с `pdo_pgsql`, Composer, PHP-FPM и PostgreSQL 16. Запрос `psql -h localhost -U timecapsule -d timecapsule -c 'SELECT 1;'` вернул `1`. Скрипт `php bin/init-db.php` сообщил `Database is ready (localhost).` Проверка `sudo nginx -t` завершилась успешно. На сервере `/health` вернул `status: ok`, `db: ok`, а главная страница перенаправила на `/login`.
 
-PHP's own upload limits must be a bit larger than `MAX_UPLOAD_MB`, so that the app can show its
-own error message. Use `upload_max_filesize = 6M` and `post_max_size = 8M` (on Windows in
-`C:\php\php.ini`). The Docker image already sets these values in `docker/php.ini`.
+![TimeCapsule в браузере](docs/lab2/screenshots/11-timecapsule-login.jpeg)
 
-## Dates and time zones
+Страница входа TimeCapsule открылась в браузере по публичному IPv4.
 
-The "Open at" field on the New capsule form takes a date **and** a time. The browser sends your
-local time; the app stores UTC and shows times in the visitor's time zone.
+![Публичный ответ TimeCapsule по адресу /health](docs/lab2/screenshots/11-timecapsule-health.jpeg)
 
-- The form has a visible `open_at` field (local time, e.g. `2027-01-01T13:30`) and a hidden
-  `open_at_utc` field. On submit, `public/js/app.js` fills `open_at_utc` with the same moment in
-  UTC (e.g. `2027-01-01T12:30:00.000Z`). The server uses that value.
-- Without JavaScript, only `open_at` arrives (from the browser's own date-time field). The server
-  cannot know the visitor's time zone then, so it reads the value as UTC.
-- Seconds are dropped. The open time must be in the future.
-- `capsules.open_at` and all other timestamps are stored in UTC.
-- Pages print every moment as `<time data-local datetime="2027-01-01T12:30:00Z">1 Jan 2027, 12:30 UTC</time>`
-  (`time_tag()` in `src/helpers.php`). `public/js/app.js` rewrites the text in the visitor's
-  local time; without JavaScript the UTC text stays.
-- Sealed capsules show a countdown: "Opens in N days", "Opens in N hours", "Opens in N minutes",
-  or "Opening soon…" when the time has passed but no request has opened the capsule yet.
-- The calendar and time picker is [flatpickr](https://flatpickr.js.org) (MIT license). Its
-  files are vendored in `public/vendor/flatpickr` (no build step, no CDN). If they fail to load,
-  the browser's own date-time field is used.
+Публичный `/health` подтвердил состояние приложения и PostgreSQL. После проверки экземпляр снова отправлен на остановку через консоль AWS.
 
-## How capsules open
+### Задания 12–13. Ручной выпуск и откат
 
-When a capsule's open time has passed, the next page request opens it and adds an "is now open"
-notification. No cron job or background worker is needed.
+Обновление выполнено на EC2 по SSH через `git pull --ff-only`, установку зависимостей Composer, `php bin/init-db.php` и перезагрузку PHP-FPM. Перед обновлением была создана учётная запись для проверки и капсула с файлом `lab2.png`. После обновления и после отката файл скачался и совпал с исходным байт в байт.
 
-`public/index.php` calls `open_due_capsules()` (in `src/capsules.php`) at the start of every
-request except `GET /health` and static files, before any page is rendered. It runs one
-`UPDATE ... RETURNING` statement, which only returns the capsules it changed, so two requests at
-the same moment never open the same capsule twice.
+![Новая версия](docs/lab2/screenshots/13-release.jpeg)
 
-Quick test: make a capsule due in the database, then reload the page. With Docker:
+В версии `fe6f4ce` на странице входа появилась подпись в подвале.
 
-```bash
-docker compose exec db psql -U timecapsule -c "UPDATE capsules SET open_at = NOW() - interval '1 minute'"
-```
+![Ошибка HTTP 500](docs/lab2/screenshots/13-http500.jpeg)
 
-Or run this SQL in any database client:
+После выпуска `b98e2c3` с синтаксической ошибкой шаблона страница входа вернула HTTP 500.
 
-```sql
-UPDATE capsules SET open_at = NOW() - interval '1 minute';
-```
+![Страница после отката](docs/lab2/screenshots/13-rollback.jpeg)
 
-## Deploying to an Ubuntu server
+После `git revert` и повторного выпуска `9ce58f7` страница входа снова вернула HTTP 200, подпись сохранилась.
 
-These steps are for Ubuntu 24.04. They put nginx, PHP-FPM and PostgreSQL on one server.
-All commands in this section run on the Linux server (for example over SSH from PowerShell:
-`ssh ubuntu@<server-ip>`), not on your Windows computer.
+От применения тестового коммита до подтверждения восстановления прошло **64 секунды**. В этот интервал вошли установка версии, её проверка, публикация коммита отката и повторное развёртывание. Проверка синтаксиса PHP перед выпуском могла бы обнаружить ошибку заранее. Быстрое переключение на предыдущий каталог релиза сократило бы время восстановления.
 
-**1. Install packages**
+`/health` во время сбоя вернул `status: ok` и `db: ok`. Этот маршрут проверяет ответ приложения и запрос к PostgreSQL, но не рендерит шаблон страницы входа. Проверку следует дополнять запросом к `/login` с проверкой кода HTTP и ожидаемого содержимого.
 
-```bash
-sudo apt update
-sudo apt install -y nginx composer php8.3-cli php8.3-fpm php8.3-pgsql php8.3-mbstring php8.3-xml unzip postgresql git
-```
+### Задание 14. Архитектура
 
-(`fileinfo` is already included in the PHP 8.3 packages. `unzip` lets Composer unpack the
-packages it downloads.)
+![Схема TimeCapsule в Стокгольме](docs/lab2/architecture.svg)
 
-**2. Create the database and user**
+TimeCapsule работает на одном EC2 в Стокгольме, в зоне `eu-north-1b`. nginx принимает HTTP и отправляет запросы к PHP-FPM через Unix-сокет. PHP обращается к PostgreSQL на `localhost:5432`. Вложения лежат на EBS в `storage/uploads`. Студент отправляет код на GitHub со своего компьютера и запускает выпуск по SSH. EC2 скачивает код по HTTPS.
 
-```bash
-sudo -u postgres psql -c "CREATE USER timecapsule WITH PASSWORD 'secret';"
-sudo -u postgres psql -c "CREATE DATABASE timecapsule OWNER timecapsule;"
-```
+Способ доставки кода описан в [ADR-0001](docs/adr/0001-deploy-method.md). Значок EC2 взят из [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/).
 
-**3. Copy the app and configure it**
+## Ответы на вопросы базовой части
 
-```bash
-sudo mkdir -p /var/www/timecapsule
-sudo chown ubuntu:ubuntu /var/www/timecapsule
-git clone <your-repo-url> /tmp/timecapsule-src
-cp -r /tmp/timecapsule-src/open_capsules_php_functional/. /var/www/timecapsule/
-cd /var/www/timecapsule
-composer install --no-dev --optimize-autoloader
-cp .env.example .env
-nano .env                    # set DB_PASSWORD, APP_URL, ...
-php bin/init-db.php
-```
+- **AdministratorAccess и root.** Политика `AdministratorAccess` разрешает все действия со всеми ресурсами в пределах применимых ограничений AWS. Для повседневной работы используют отдельную учётную запись или роль с необходимыми разрешениями. У root есть особые полномочия владельца аккаунта, поэтому компрометация этой учётной записи затронет весь аккаунт.
+- **User data.** Это данные для начальной настройки EC2. В этой работе cloud-init запускает Bash-скрипт при первом запуске экземпляра. С обычными настройками он не повторяет этот скрипт при перезагрузке или после Stop и Start.
+- **Проверки EC2.** `System status check` относится к инфраструктуре AWS. `Instance status check` проверяет гостевую систему и её сетевую доступность, поэтому при сбое обычно начинают с диагностики ОС. `Attached EBS status check` проверяет доступность подключённых томов.
+- **Детальный мониторинг.** Метрики с минутным интервалом полезны при расследовании кратковременных всплесков нагрузки и при настройке сигналов, которым нужна быстрая реакция. Для наблюдения за учебным экземпляром достаточно базовых метрик.
+- **SSH-ключ.** Сервер проверяет подпись клиента по публичному ключу. Приватный ключ остаётся на компьютере пользователя, а серверу не нужен пароль для входа.
+- **SCP.** Команда копирует файлы между компьютером и сервером через зашифрованное соединение SSH. Она использует тот же приватный ключ, что и вход на сервер.
+- **Stop и Terminate.** После `Stop` экземпляр можно запустить с тем же системным диском. `Terminate` окончательно удаляет экземпляр, а удаление томов зависит от параметра `DeleteOnTermination`. Пока экземпляр остановлен, за вычислительное время плата не начисляется, но сохранённые EBS-тома и выделенные Elastic IP могут тарифицироваться.
 
-PHP-FPM does not pass system environment variables to PHP (`clear_env = yes`), so on the server
-the settings come from `.env`.
+## Ответы на вопросы продвинутой части
 
-**4. File permissions**
+- Пакеты PHP и PostgreSQL установлены на уже работающем экземпляре. Установка через SSH позволяет проверить версии, зависимости и ошибки без повторного первого запуска.
+- Пароль PostgreSQL хранится в файле `.env` с ограниченными правами на EC2. Git игнорирует этот файл. nginx отдаёт файлы только из `public/`. Сервер читает публичный репозиторий без ключа и не имеет доступа на запись в него.
+- Во время `git pull` пользователь может получить ответ от частично обновлённого приложения. Если Composer не завершит установку после обновления кода, новая версия может работать со старыми библиотеками или возвращать ошибку.
+- При удалении EC2 вложения пропадут вместе с корневым EBS, если он настроен на удаление вместе с экземпляром и резервной копии нет.
+- Как и в CI/CD, выпуск привязан к коммиту и включает установку зависимостей, обновление базы и проверку сайта. В ручном варианте команды запускаются по SSH. Автоматических проверок и переключения между готовыми релизами здесь нет.
 
-PHP-FPM runs as `www-data` and must be able to write uploads and sessions:
-
-```bash
-sudo chown -R www-data:www-data /var/www/timecapsule/storage
-sudo chmod -R 775 /var/www/timecapsule/storage
-```
-
-**5. PHP upload limits**
-
-In `/etc/php/8.3/fpm/php.ini`, set:
-
-```ini
-upload_max_filesize = 6M
-post_max_size = 8M
-```
-
-Then restart PHP-FPM: `sudo systemctl restart php8.3-fpm`.
-
-**6. nginx**
-
-```bash
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/timecapsule
-sudo ln -s /etc/nginx/sites-available/timecapsule /etc/nginx/sites-enabled/timecapsule
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-The site's document root is `/var/www/timecapsule/public`, so `src/`, `vendor/`, `storage/` and
-`.env` are not reachable from the web.
-
-**7. Firewall and check**
-
-Allow HTTP (port 80) from everywhere and SSH (port 22) only from your own IP, for example
-with `ufw`:
-
-```bash
-sudo ufw allow from <your-ip> to any port 22
-sudo ufw allow 80/tcp
-sudo ufw enable
-```
-
-Then open `http://<server-ip>/` and `http://<server-ip>/health`.
-
-**Updating the app later:** copy the new files, run `composer install --no-dev
---optimize-autoloader` again (in case `composer.lock` changed), and restart PHP-FPM:
-`sudo systemctl restart php8.3-fpm`.
+[Исходная документация TimeCapsule](docs/application.md).
