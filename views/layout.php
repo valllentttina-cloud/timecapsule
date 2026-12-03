@@ -81,7 +81,7 @@ $navLink = function (string $key, string $href, string $label) use ($nav): strin
 
 <footer class="site-footer">
   <div class="container">
-    <div>Cloud Computing Lab 2 · Valentina Patrascu</div>
+    <div>Cloud Computing LR3 · Valentina Patrascu</div>
     <?php /* Shows which machine answered, which database host it uses and where files are stored. */ ?>
     Served by <code><?= e(gethostname()) ?></code> · DB: <code><?= e(config('DB_HOST', 'localhost')) ?></code> · Files: <code>local disk (<?= e(config('UPLOAD_DIR', 'storage/uploads')) ?>)</code>
   </div>
