@@ -171,6 +171,10 @@ Elastic IP `51.20.227.113` освобождён, список Elastic IP в ре
 
 AWS подтвердил освобождение `16.16.177.132`. В списке остался только `timecapsule-dev-app-eip` (`13.51.245.232`).
 
+![Итоговые состояния экземпляров EC2](screenshots/18.jpeg)
+
+`webserver` из ЛР2 и тестовый `timecapsule-dev-web` перешли в `Terminated`. Экземпляры `timecapsule-dev-bastion`, `timecapsule-dev-app` и `timecapsule-dev-db` остановлены (`Stopped`). Постоянный IP остался привязан к серверу приложения.
+
 ## Контрольные вопросы
 
 1. Браузер обращается по HTTP к Elastic IP через Internet Gateway. ACL публичной подсети и `web-sg` пропускают HTTP. Приложение разрешает имя базы через приватный Route 53 и обращается к ней по локальному маршруту VPC. `db-sg` пропускает PostgreSQL от `web-sg`, а PostgreSQL проверяет пользователя и пароль.
