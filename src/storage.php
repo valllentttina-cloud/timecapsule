@@ -1,34 +1,43 @@
 <?php
-// File storage for capsule attachments.
-//
-// This is the only file that reads or writes uploaded files. They are kept on the local
-// disk, in UPLOAD_DIR. The rest of the app only uses the three functions
-// storage_save(), storage_delete() and storage_stream().
 
-// Absolute path of the upload folder. A relative UPLOAD_DIR is relative to the project root.
-function upload_dir(): string
+use Aws\S3\S3Client;
+
+function storage_client(): S3Client
 {
-    $dir = config('UPLOAD_DIR', 'storage/uploads');
-    // Absolute paths look like "/var/uploads" (Linux, macOS) or "C:\uploads" (Windows).
-    if (!preg_match('#^([A-Za-z]:)?[\\\\/]#', $dir)) {
-        $dir = ROOT_DIR . '/' . $dir;
-    }
+    static $client = null;
 
-    if (!is_dir($dir)) {
-        mkdir($dir, 0775, true);
-    }
-    return rtrim($dir, '/\\');
+    return $client ??= new S3Client([
+        'version' => 'latest',
+        'region' => config('AWS_REGION', 'eu-north-1'),
+    ]);
 }
 
-// Save an uploaded file ($_FILES['...'] entry) and return its stored name, e.g. "3f9a...e1.png".
-// The name is random, so users cannot guess other people's file names.
+function storage_object(string $storedName): array
+{
+    $bucket = config('S3_BUCKET', '');
+    if ($bucket === '') {
+        throw new RuntimeException('S3_BUCKET is required.');
+    }
+
+    return [
+        'Bucket' => $bucket,
+        'Key' => 'uploads/' . basename($storedName),
+    ];
+}
+
 function storage_save(array $uploadedFile, string $extension): string
 {
-    $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
-
-    if (!move_uploaded_file($uploadedFile['tmp_name'], upload_dir() . '/' . $storedName)) {
-        throw new RuntimeException('Could not save the uploaded file.');
+    $path = $uploadedFile['tmp_name'];
+    if (!is_uploaded_file($path)) {
+        throw new RuntimeException('Could not read the uploaded file.');
     }
+
+    $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
+    storage_client()->putObject(storage_object($storedName) + [
+        'SourceFile' => $path,
+        'ContentType' => mime_content_type($path) ?: 'application/octet-stream',
+    ]);
+
     return $storedName;
 }
 
@@ -38,34 +47,26 @@ function storage_delete(?string $storedName): void
         return;
     }
 
-    // basename() makes sure we never delete something outside the upload folder.
-    $path = upload_dir() . '/' . basename($storedName);
-    if (is_file($path)) {
-        unlink($path);
-    }
+    storage_client()->deleteObject(storage_object($storedName));
 }
 
-// Send a stored file to the browser.
-// $disposition: "inline" (show in the browser) or "attachment" (download).
 function storage_stream(string $storedName, string $mime, string $downloadName, string $disposition): void
 {
-    $path = upload_dir() . '/' . basename($storedName);
-    if (!is_file($path)) {
-        abort(404);
-    }
-
-    // Keep only safe characters for the plain filename; the UTF-8 name goes in filename*.
     $asciiName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $downloadName);
-
-    header('Content-Type: ' . $mime);
-    header('Content-Length: ' . filesize($path));
-    header(sprintf(
-        'Content-Disposition: %s; filename="%s"; filename*=UTF-8\'\'%s',
+    $contentDisposition = sprintf(
+        '%s; filename="%s"; filename*=UTF-8\'\'%s',
         $disposition,
         $asciiName,
         rawurlencode($downloadName)
-    ));
-    header('X-Content-Type-Options: nosniff');
+    );
 
-    readfile($path);
+    $client = storage_client();
+    $command = $client->getCommand('GetObject', storage_object($storedName) + [
+        'ResponseContentType' => $mime,
+        'ResponseContentDisposition' => $contentDisposition,
+    ]);
+    $request = $client->createPresignedRequest($command, '+5 minutes');
+
+    header('Cache-Control: no-store');
+    header('Location: ' . (string) $request->getUri(), true, 302);
 }
