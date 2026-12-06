@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="480" viewBox="0 0 980 480" role="img" aria-labelledby="title">
+  <title id="title">TimeCapsule в двух зонах AWS Stockholm</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker>
+  </defs>
+  <rect width="980" height="480" fill="#fff"/>
+  <rect x="20" y="76" width="730" height="385" rx="12" fill="#f8fafc" stroke="#64748b"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" font-size="16" fill="#0f172a">
+    <text x="385" y="38" font-weight="650">Браузер</text>
+    <text x="738" y="27" font-size="13">Загрузка по подписанной ссылке S3</text>
+    <text x="90" y="104" font-weight="650">VPC Stockholm</text>
+    <rect x="255" y="117" width="260" height="54" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="385" y="150">Публичный ALB · HTTP 80</text>
+    <rect x="52" y="199" width="666" height="133" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="5 4"/>
+    <text x="385" y="223" font-weight="650">Auto Scaling · 2–4 EC2 · /health</text>
+    <rect x="82" y="255" width="270" height="53" rx="8" fill="#fff" stroke="#2563eb"/>
+    <rect x="418" y="255" width="270" height="53" rx="8" fill="#fff" stroke="#2563eb"/>
+    <text x="217" y="278">TimeCapsule · nginx / PHP</text>
+    <text x="217" y="297" font-size="13">public-a · eu-north-1a</text>
+    <text x="553" y="278">TimeCapsule · nginx / PHP</text>
+    <text x="553" y="297" font-size="13">public-b · eu-north-1b</text>
+    <rect x="235" y="374" width="300" height="64" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="385" y="397">RDS PostgreSQL · TCP 5432</text>
+    <text x="385" y="415" font-size="13">db.timecapsule.internal · Route 53</text>
+    <text x="385" y="431" font-size="13">Приватная подсеть · eu-north-1a</text>
+    <rect x="48" y="374" width="150" height="64" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="123" y="401">EC2 bastion</text>
+    <text x="123" y="421" font-size="13">SSH к серверам</text>
+    <rect x="776" y="227" width="184" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <rect x="776" y="316" width="184" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="868" y="254">DynamoDB</text>
+    <text x="868" y="274" font-size="13">PHP-сессии · TTL</text>
+    <text x="868" y="343">Amazon S3</text>
+    <text x="868" y="363" font-size="13">Вложения капсул</text>
+    <rect x="776" y="398" width="184" height="51" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="868" y="420" font-size="15">EventBridge Scheduler</text>
+    <text x="868" y="437" font-size="13">Остановка RDS</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M385 48V114"/>
+    <path d="M315 171L217 251"/>
+    <path d="M455 171L553 251"/>
+    <path d="M217 309L329 370"/>
+    <path d="M553 309L441 370"/>
+    <path d="M718 265H772"/>
+    <path d="M718 303L772 347"/>
+    <path d="M123 374V337" stroke-dasharray="4 5"/>
+    <path d="M776 424H539" stroke-dasharray="4 5"/>
+    <path d="M429 42H970V347H963" stroke-dasharray="4 5"/>
+  </g>
+</svg>

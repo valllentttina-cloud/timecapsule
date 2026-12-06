@@ -42,10 +42,24 @@ if (PHP_SAPI !== 'cli') {
     });
 }
 
-// Sessions are plain files in storage/sessions/.
 function start_session(): void
 {
-    session_save_path(ROOT_DIR . '/storage/sessions');
+    $sessionTable = config('DYNAMODB_SESSION_TABLE', '');
+    if ($sessionTable === '') {
+        session_save_path(ROOT_DIR . '/storage/sessions');
+    } else {
+        $client = new \Aws\DynamoDb\DynamoDbClient([
+            'version' => 'latest',
+            'region' => config('AWS_REGION', 'eu-north-1'),
+        ]);
+        $handler = \Aws\DynamoDb\SessionHandler::fromClient($client, [
+            'table_name' => $sessionTable,
+            'locking' => true,
+        ]);
+        if (!$handler->register()) {
+            throw new RuntimeException('Could not register the DynamoDB session handler.');
+        }
+    }
     session_name('timecapsule_session');
     session_set_cookie_params([
         'httponly' => true,
