@@ -25,3 +25,18 @@ function mail_send(array $capsule, string $recipient, string $message): void
 
     notify_insert((int) $capsule['id'], (int) $capsule['user_id'], $recipient, $message);
 }
+
+function publish_capsule_sealed(string $topic, int $capsuleId): void
+{
+    $sns = new \Aws\Sns\SnsClient([
+        'version' => 'latest',
+        'region' => config('AWS_REGION', 'eu-north-1'),
+    ]);
+    $sns->publish([
+        'TopicArn' => $topic,
+        'Message' => json_encode([
+            'eventType' => 'capsule.sealed',
+            'capsuleId' => $capsuleId,
+        ], JSON_THROW_ON_ERROR),
+    ]);
+}
